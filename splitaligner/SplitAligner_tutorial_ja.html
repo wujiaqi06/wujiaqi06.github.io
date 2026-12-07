@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315736a'/%3E%3Cpath d='M5 16h6M11 9v14M11 9h8M11 23h8M19 6v6M19 6h6M19 12h6M19 20v6M19 20h6M19 26h6' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>SplitAligner — チュートリアル</title>
-<meta name="description" content="SplitAligner の実践チュートリアル:インストール、トイ例の実行、枝座標行列の生成、欠測状態と枝ごとの Support の読み方、Catnip10 benchmark のインタラクティブな探索。">
+<meta name="description" content="SplitAligner の方法解説:射影スプリットの考え方、matrix と finalize の二つのモード、各欠測状態、枝ごとの Support、Catnip10 benchmark のインタラクティブな探索。">
 <link rel="stylesheet" href="catnip10_game.css">
 <script src="catnip10_game_data.js" defer></script>
 <script src="catnip10_game.js" defer></script>
@@ -171,20 +171,18 @@
   <div class="wrap">
     <div class="eyebrow">チュートリアル</div>
     <h1>SplitAligner を、はじめから終わりまで</h1>
-    <p class="sub">種の系統樹と遺伝子系統樹の集合を<em>枝座標行列</em>に変換する。各枝は数値を持つか、持てない理由を明示するかのいずれかである。本チュートリアルは同梱のトイ例を使うので、すべての出力を自分の環境で再現できる。</p>
-    <div class="note">SplitAligner は小さく依存の少ない <strong>Perl</strong> プログラムである。コンパイルは不要——リポジトリをクローンして <code>SplitAligner.pl</code> を実行するだけ。以下のコマンドは <code>examples/run.sh</code> の処理手順に対応している。</div>
+    <p class="sub">種の系統樹と遺伝子系統樹の集合を<em>枝座標行列</em>に変換する。各枝は数値を持つか、持てない理由を明示するかのいずれかである。本ページに示す出力はすべて同梱のトイ例によるもので、GitHub のガイドに従えば自分の環境で再現できる。</p>
+    <div class="note">このページは方法を説明する：枝の同一性をどう定義するか、二つのモードが何を計算するか、出力をどう読むか。プログラム（<strong>SplitAligner</strong> Perl 2.0.0-rc.3、<strong>SplitAlignerFast</strong> 0.2.0-rc.5、<strong>SplitAlignerR</strong> 0.1.0.9016）のインストールと実行は、<a href="https://github.com/wujiaqi06/SplitAligner" target="_blank" rel="noopener">GitHub README</a> の手順に従うこと。</div>
     <ul class="toc">
       <li><a href="#why">なぜ重要か</a></li>
       <li><a href="#idea">考え方</a></li>
-      <li><a href="#install">1 · インストール</a></li>
-      <li><a href="#inputs">2 · 入力</a></li>
-      <li><a href="#quickstart">3 · クイックスタート</a></li>
-      <li><a href="#matrix">4 · matrix モード</a></li>
-      <li><a href="#finalize">5 · finalize モード</a></li>
-      <li><a href="#states">6 · 状態の読み方</a></li>
-      <li><a href="#support">7 · 枝の Support</a></li>
-      <li><a href="#scale">8 · スケールアップ</a></li>
-      <li><a href="#catnip10">9 · Catnip10 を動かす</a></li>
+      <li><a href="#inputs">1 · 入力</a></li>
+      <li><a href="#matrix">2 · matrix モード</a></li>
+      <li><a href="#finalize">3 · finalize モード</a></li>
+      <li><a href="#states">4 · 状態の読み方</a></li>
+      <li><a href="#support">5 · 枝の Support</a></li>
+      <li><a href="#scale">6 · スケールアップ</a></li>
+      <li><a href="#catnip10">7 · Catnip10 を動かす</a></li>
     </ul>
   </div>
 </section>
@@ -239,27 +237,10 @@
   </div>
 </section>
 
-<section class="step" id="install">
-  <div class="wrap">
-    <div class="step-head"><span class="step-num">1</span><h2>インストール</h2></div>
-    <div class="prose">
-      <p><strong>Perl 5</strong> が必要である（macOS や多くの Linux には最初から入っている）。SplitAligner はコアモジュールのみを使い、CPAN パッケージのインストールは不要である。</p>
-    </div>
-    <div class="code"><pre><span class="c"># リポジトリをクローン</span>
-<span class="k">git clone</span> https://github.com/wujiaqi06/SplitAligner
-<span class="k">cd</span> SplitAligner
-
-<span class="c"># 動作確認(使い方バナーが表示される)</span>
-<span class="k">perl</span> SplitAligner.pl</pre></div>
-    <div class="prose">
-      <p>インストールはこれで全部である。メインの制御は <code>SplitAligner.pl</code>。各ステップの補助スクリプトは <code>scripts/</code> にあり、自動的に呼び出される。</p>
-    </div>
-  </div>
-</section>
 
 <section class="step" id="inputs">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">2</span><h2>入力を用意する</h2></div>
+    <div class="step-head"><span class="step-num">1</span><h2>入力を用意する</h2></div>
     <div class="prose">
       <p><strong>種の系統樹</strong> — Newick 一本。枝長やサポート値は許容され、スプリットに基づくマッピングでは単純に無視される。</p>
     </div>
@@ -280,37 +261,13 @@ GeneB((A:0.2,C:0.1):0.1,(B:0.1,D:0.2):0.1):0.1;</pre></div>
   </div>
 </section>
 
-<section class="step" id="quickstart">
-  <div class="wrap">
-    <div class="step-head"><span class="step-num">3</span><h2>クイックスタート：トイ例</h2></div>
-    <div class="prose">
-      <p>リポジトリには <code>examples/302mammal/</code> に小さな例（free / fix 遺伝子系統樹のサブセット）が同梱されており、端から端までの動作確認を素早く行える。リポジトリのルートから：</p>
-    </div>
-    <div class="code"><pre><span class="k">bash</span> examples/run.sh toy</pre></div>
-    <div class="prose">
-      <p>これは以下の三回のプログラム呼び出しを順に実行する。本チュートリアルの残りでは、各ステップが何をし何を生成するかを解きほぐす。</p>
-    </div>
-  </div>
-</section>
 
 <section class="step" id="matrix">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">4</span><h2><span class="mono">matrix</span> モード — 座標系を構築する</h2></div>
+    <div class="step-head"><span class="step-num">2</span><h2><span class="mono">matrix</span> モード — 座標系を構築する</h2></div>
     <div class="prose">
       <p><code>matrix</code> は遺伝子系統樹の集合ごとに一度実行する。種樹の枝にラベルを付け、全遺伝子をそこへ射影し、遺伝子 × 枝の行列を書き出す。</p>
     </div>
-    <div class="code"><pre><span class="c"># リポジトリのルートから開始</span>
-<span class="k">cd</span> examples/302mammal
-
-<span class="k">perl</span> ../../SplitAligner.pl <span class="f">--mode</span> matrix \
-  <span class="f">--species</span> input/speciesTree302.nwk \
-  <span class="f">--gene</span> input/free_tree.examples.nwk \
-  <span class="f">--label</span> free
-
-<span class="k">perl</span> ../../SplitAligner.pl <span class="f">--mode</span> matrix \
-  <span class="f">--species</span> input/speciesTree302.nwk \
-  <span class="f">--gene</span> input/fix_tree.examples.nwk \
-  <span class="f">--label</span> fix</pre></div>
     <div class="prose">
       <p>主な出力（<code>--label</code> が接頭辞）:</p>
       <ul>
@@ -362,15 +319,10 @@ A1CF   0.0376651404 0.0583312140 0.0032591533 ...</pre></div>
 
 <section class="step" id="finalize">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">5</span><h2><span class="mono">finalize</span> モード — 欠測状態を分類する</h2></div>
+    <div class="step-head"><span class="step-num">3</span><h2><span class="mono">finalize</span> モード — 欠測状態を分類する</h2></div>
     <div class="prose">
       <p><code>finalize</code> に両方の行列を渡す。射影で片側が空になった枝は <code>NA_struct</code>。融合グループの要素は、グループが回収されたかどうかにかかわらず、すべて <code>NA_fuse</code>。単独で残っているのに、そのスプリットが free の系統樹に存在しない枝は <code>NA_topo</code>。融合グループは別の表に、遺伝子ごとに一度ずつ記録される：枝長付きで回収、または <code>NA_fuse_topo</code>。<code>--species_tree</code> を渡すと枝ごとのサポートも計算する。</p>
     </div>
-    <div class="code"><pre><span class="k">perl</span> ../../SplitAligner.pl <span class="f">--mode</span> finalize \
-  <span class="f">--free</span> free.matrix_with_fuse.txt \
-  <span class="f">--fix</span>  fix.matrix_with_fuse.txt \
-  <span class="f">--final_label</span> final \
-  <span class="f">--species_tree</span> species_tree.forSplit.nwk</pre></div>
     <div class="prose">
       <p>出力：</p>
       <ul>
@@ -389,7 +341,7 @@ A1BG   0.1809315089 NA_struct  0.0047384154 ...</pre></div>
 
 <section class="step" id="states">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">6</span><h2>状態の読み方</h2></div>
+    <div class="step-head"><span class="step-num">4</span><h2>状態の読み方</h2></div>
     <div class="prose">
       <p>すべての遺伝子 × 原始枝のセルは、以下の四つの状態のいずれか一つを取る。融合グループは別に、グループごとに一度だけ記録される。</p>
     </div>
@@ -417,7 +369,7 @@ A1BG   0.1809315089 NA_struct  0.0047384154 ...</pre></div>
 
 <section class="step" id="support">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">7</span><h2>枝ごとの Support</h2></div>
+    <div class="step-head"><span class="step-num">5</span><h2>枝ごとの Support</h2></div>
     <div class="prose">
       <p><code>--species_tree</code> を渡すと、<code>finalize</code> は <code>final.support_b.txt</code> を書き出す。枝の Support は、eligible な遺伝子（その枝が単独で残っている遺伝子）のうち、free の系統樹がその枝を回収した割合である。表では <code>n_fix_non_na</code> が eligible な遺伝子数、<code>n_free_non_na</code> が回収された遺伝子数で、いずれも共有遺伝子上で数える。枝が <code>NA_struct</code> または <code>NA_fuse</code> である遺伝子は、どちらにも数えない。</p>
     </div>
@@ -434,19 +386,19 @@ B3         terminal     5               4             4              100.0000000
 
 <section class="step" id="scale">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">8</span><h2>スケールアップ</h2></div>
+    <div class="step-head"><span class="step-num">6</span><h2>スケールアップ</h2></div>
     <div class="prose">
-      <p>同じ二つのモードが本番規模でも動く。同梱のプレプリント例は、302 種の哺乳類にわたる 2,275 本の free トポロジーと 2,275 本の fix トポロジーの遺伝子系統樹を使う：</p>
+      <p>同じ二つのモードが本番規模でも動く。論文では、302 種の哺乳類にわたる 2,275 本の free トポロジーと 2,275 本の fix トポロジーの IQ-TREE 遺伝子系統樹を解析した。完全な入力データと論文の全結果表は、プログラムとともに <a href="https://doi.org/10.5281/zenodo.24856106" target="_blank" rel="noopener">Zenodo</a> にアーカイブされている。</p>
     </div>
-    <div class="code"><pre><span class="k">bash</span> examples/run.sh preprint</pre></div>
     <div class="prose">
       <p>共通の一致性サブ問題において、SplitAligner の <code>Support(b)</code> は <strong>PhyParts</strong> と高い一致を示す（299 本の内部枝で Pearson r = 0.99997、最大差 1.30 パーセントポイント）。論文の単回測定（同一の MacBook Pro）では、Perl のワークフローは 2,275 遺伝子の 1 セットあたり約 127 秒、<a href="https://github.com/wujiaqi06/SplitAligner#splitalignerfast" target="_blank" rel="noopener">SplitAlignerFast</a>（コンパイルされた C++ コアで、同じスプリットに基づく枝同一性を計算する）は約 9 秒で、いずれも出力の書き出しを含む。PhyParts の quick concordance 設定は 4,001 秒であった。各プログラムの出力は異なるため、これは校正と実行時間の記録であり、機能的な同等性を主張するものではない。</p>
       <div class="next">
         <a href="SplitAligner_explainer_ja.html"><div class="t">アニメーション解説 ↗</div><div class="d">同じ考え方を視覚的に——融合、射影、そしてすべての状態。</div></a>
         <a href="https://doi.org/10.64898/2026.02.24.707838" target="_blank" rel="noopener"><div class="t">SplitAligner プレプリント（bioRxiv）↗</div><div class="d">手法と 302 種哺乳類の解析。</div></a>
-        <a href="https://github.com/wujiaqi06/SplitAligner" target="_blank" rel="noopener"><div class="t">SplitAligner(GitHub) ↗</div><div class="d">ソース、トイ例とプレプリント例、docs/ の仕様。</div></a>
+        <a href="https://github.com/wujiaqi06/SplitAligner" target="_blank" rel="noopener"><div class="t">SplitAligner(GitHub) ↗</div><div class="d">ソースと同梱の例、三つのプログラムのインストール・実行ガイド。</div></a>
+        <a href="https://doi.org/10.5281/zenodo.24856106" target="_blank" rel="noopener"><div class="t">ソフトウェア＆データアーカイブ（Zenodo）↗</div><div class="d">三つのプログラム、例の入力、302 種哺乳類の完全データセットを一括アーカイブ（バージョン 2026-12-05.1）。</div></a>
         <a href="https://doi.org/10.64898/2026.07.22.740066" target="_blank" rel="noopener"><div class="t">真理値表プレプリント（bioRxiv） ↗</div><div class="d">遺伝子横断的な枝同一性のための一意なグラフ理論的真理値表——SplitAligner の背後にある理論。</div></a>
-        <a href="https://github.com/wujiaqi06/SplitAlignerR" target="_blank" rel="noopener"><div class="t">SplitAlignerR ↗</div><div class="d">R インターフェース：既定でスプリットに基づく SplitAlignerFast の C++ コアを使用し、有根・無根の樹に対するグラフ理論的な真理値表と、独立した純 R の Catnip10 オラクルを備える（開発版 0.1.0.9015）。</div></a>
+        <a href="https://github.com/wujiaqi06/SplitAlignerR" target="_blank" rel="noopener"><div class="t">SplitAlignerR ↗</div><div class="d">R インターフェース：既定でスプリットに基づく SplitAlignerFast の C++ コアを使用し、有根・無根の樹に対するグラフ理論的な真理値表と、独立した純 R の Catnip10 オラクルを備える（開発版 0.1.0.9016）。</div></a>
         <a href="../catnip10/index_ja.html"><div class="t">Catnip10 ↗</div><div class="d">制御された分類群削除ベンチマーク：概要、Graph-theoretic branch-identity algorithm、対話型の探索、ケーススタディ。</div></a>
       </div>
     </div>
@@ -455,7 +407,7 @@ B3         terminal     5               4             4              100.0000000
 
 <section class="step" id="catnip10">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">9</span><h2>Catnip10 を動かす</h2></div>
+    <div class="step-head"><span class="step-num">7</span><h2>Catnip10 を動かす</h2></div>
     <div class="prose">
       <p>遺伝子樹の不一致を加えず、分類群の剪定だけを作用させる。完全な <code>B1–B17</code> 軸は固定されたまま、削除のたびにグラフで定まる台帳が <strong>observed</strong>、<strong>NA_fuse</strong>、<strong>NA_struct</strong> へ更新される。この実験では <code>NA_topo</code> は常にゼロである。</p>
     </div>

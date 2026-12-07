@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315736a'/%3E%3Cpath d='M5 16h6M11 9v14M11 9h8M11 23h8M19 6v6M19 6h6M19 12h6M19 20v6M19 20h6M19 26h6' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>SplitAligner — Tutorial</title>
-<meta name="description" content="A hands-on tutorial for SplitAligner: install, run the toy example, generate branch-coordinate matrices, classify branch absence, read branch-wise Support, and explore the Catnip10 benchmark interactively.">
+<meta name="description" content="How SplitAligner defines branch identity: the projected-split idea, the matrix and finalize modes, every absence state, branch-wise Support, and the interactive Catnip10 benchmark.">
 <link rel="stylesheet" href="catnip10_game.css">
 <script src="catnip10_game_data.js" defer></script>
 <script src="catnip10_game.js" defer></script>
@@ -178,20 +178,18 @@
   <div class="wrap">
     <div class="eyebrow">Tutorial</div>
     <h1>SplitAligner, end to end</h1>
-    <p class="sub">Turn a species tree and a set of gene trees into a <em>branch-coordinate matrix</em> in which every branch either carries a value or says exactly why it cannot. This walkthrough uses the bundled toy example, so you can reproduce every output on your own machine.</p>
-    <div class="note">SplitAligner is a small, dependency-light <strong>Perl</strong> program. There is nothing to compile: clone the repository and run <code>SplitAligner.pl</code>. The commands below mirror the steps in <code>examples/run.sh</code>.</div>
+    <p class="sub">Turn a species tree and a set of gene trees into a <em>branch-coordinate matrix</em> in which every branch either carries a value or says exactly why it cannot. Every table shown on this page comes from the bundled toy example, so you can reproduce it on your own machine.</p>
+    <div class="note">This page explains the method: how branch identity is defined, what the two modes compute, and how to read the outputs. To install and run the programs (<strong>SplitAligner</strong> Perl 2.0.0-rc.3, <strong>SplitAlignerFast</strong> 0.2.0-rc.5, <strong>SplitAlignerR</strong> 0.1.0.9016), follow the step-by-step guides in the <a href="https://github.com/wujiaqi06/SplitAligner" target="_blank" rel="noopener">GitHub README</a>.</div>
     <ul class="toc">
       <li><a href="#why">Why it matters</a></li>
       <li><a href="#idea">The idea</a></li>
-      <li><a href="#install">1 · Install</a></li>
-      <li><a href="#inputs">2 · Inputs</a></li>
-      <li><a href="#quickstart">3 · Quick start</a></li>
-      <li><a href="#matrix">4 · matrix mode</a></li>
-      <li><a href="#finalize">5 · finalize mode</a></li>
-      <li><a href="#states">6 · Reading the states</a></li>
-      <li><a href="#support">7 · Branch support</a></li>
-      <li><a href="#scale">8 · Scaling up</a></li>
-      <li><a href="#catnip10">9 · Explore Catnip10</a></li>
+      <li><a href="#inputs">1 · Inputs</a></li>
+      <li><a href="#matrix">2 · matrix mode</a></li>
+      <li><a href="#finalize">3 · finalize mode</a></li>
+      <li><a href="#states">4 · Reading the states</a></li>
+      <li><a href="#support">5 · Branch support</a></li>
+      <li><a href="#scale">6 · Scaling up</a></li>
+      <li><a href="#catnip10">7 · Explore Catnip10</a></li>
     </ul>
   </div>
 </section>
@@ -246,27 +244,10 @@
   </div>
 </section>
 
-<section class="step" id="install">
-  <div class="wrap">
-    <div class="step-head"><span class="step-num">1</span><h2>Install</h2></div>
-    <div class="prose">
-      <p>You need <strong>Perl 5</strong> (already present on macOS and most Linux systems). SplitAligner uses only core modules — no CPAN packages to install.</p>
-    </div>
-    <div class="code"><pre><span class="c"># clone the repository</span>
-<span class="k">git clone</span> https://github.com/wujiaqi06/SplitAligner
-<span class="k">cd</span> SplitAligner
-
-<span class="c"># check it runs (prints the usage banner)</span>
-<span class="k">perl</span> SplitAligner.pl</pre></div>
-    <div class="prose">
-      <p>That is the entire installation. The main controller is <code>SplitAligner.pl</code>; the per-step helpers live in <code>scripts/</code> and are called for you.</p>
-    </div>
-  </div>
-</section>
 
 <section class="step" id="inputs">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">2</span><h2>Prepare your inputs</h2></div>
+    <div class="step-head"><span class="step-num">1</span><h2>Prepare your inputs</h2></div>
     <div class="prose">
       <p><strong>Species tree</strong> — one Newick tree. Branch lengths and support values are allowed and simply ignored during split-based mapping.</p>
     </div>
@@ -287,37 +268,13 @@ GeneB((A:0.2,C:0.1):0.1,(B:0.1,D:0.2):0.1):0.1;</pre></div>
   </div>
 </section>
 
-<section class="step" id="quickstart">
-  <div class="wrap">
-    <div class="step-head"><span class="step-num">3</span><h2>Quick start: the toy example</h2></div>
-    <div class="prose">
-      <p>The repository ships a small example under <code>examples/302mammal/</code> (a subset of free and fixed gene trees) for a fast end-to-end smoke test. From the repository root:</p>
-    </div>
-    <div class="code"><pre><span class="k">bash</span> examples/run.sh toy</pre></div>
-    <div class="prose">
-      <p>This runs the three program calls below in order. The rest of the tutorial unpacks what each one does and produces.</p>
-    </div>
-  </div>
-</section>
 
 <section class="step" id="matrix">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">4</span><h2><span class="mono">matrix</span> mode — build the coordinate system</h2></div>
+    <div class="step-head"><span class="step-num">2</span><h2><span class="mono">matrix</span> mode — build the coordinate system</h2></div>
     <div class="prose">
       <p>Run <code>matrix</code> once per gene-tree set. It labels the species-tree branches, projects every gene onto them, and writes a gene × branch matrix.</p>
     </div>
-    <div class="code"><pre><span class="c"># from the repository root</span>
-<span class="k">cd</span> examples/302mammal
-
-<span class="k">perl</span> ../../SplitAligner.pl <span class="f">--mode</span> matrix \
-  <span class="f">--species</span> input/speciesTree302.nwk \
-  <span class="f">--gene</span> input/free_tree.examples.nwk \
-  <span class="f">--label</span> free
-
-<span class="k">perl</span> ../../SplitAligner.pl <span class="f">--mode</span> matrix \
-  <span class="f">--species</span> input/speciesTree302.nwk \
-  <span class="f">--gene</span> input/fix_tree.examples.nwk \
-  <span class="f">--label</span> fix</pre></div>
     <div class="prose">
       <p>Key outputs (prefixed by <code>--label</code>):</p>
       <ul>
@@ -370,15 +327,10 @@ A1CF   0.0376651404 0.0583312140 0.0032591533 ...</pre></div>
 
 <section class="step" id="finalize">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">5</span><h2><span class="mono">finalize</span> mode — name every absence</h2></div>
+    <div class="step-head"><span class="step-num">3</span><h2><span class="mono">finalize</span> mode — name every absence</h2></div>
     <div class="prose">
       <p>Give <code>finalize</code> both matrices. A branch that lost a side is <code>NA_struct</code>. Every member of a fused group is <code>NA_fuse</code>, whether or not the group is recovered. A branch that survives separately but whose split is absent from the free tree is <code>NA_topo</code>. Fused groups are reported in their own table, once per gene: recovered with a length, or <code>NA_fuse_topo</code>. Passing <code>--species_tree</code> also computes branch-wise support.</p>
     </div>
-    <div class="code"><pre><span class="k">perl</span> ../../SplitAligner.pl <span class="f">--mode</span> finalize \
-  <span class="f">--free</span> free.matrix_with_fuse.txt \
-  <span class="f">--fix</span>  fix.matrix_with_fuse.txt \
-  <span class="f">--final_label</span> final \
-  <span class="f">--species_tree</span> species_tree.forSplit.nwk</pre></div>
     <div class="prose">
       <p>Outputs:</p>
       <ul>
@@ -397,7 +349,7 @@ A1BG   0.1809315089 NA_struct  0.0047384154 ...</pre></div>
 
 <section class="step" id="states">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">6</span><h2>Reading the states</h2></div>
+    <div class="step-head"><span class="step-num">4</span><h2>Reading the states</h2></div>
     <div class="prose">
       <p>Every gene × original-branch cell has exactly one of the four states below. Fused groups are recorded separately, once per group.</p>
     </div>
@@ -425,7 +377,7 @@ A1BG   0.1809315089 NA_struct  0.0047384154 ...</pre></div>
 
 <section class="step" id="support">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">7</span><h2>Branch-wise support</h2></div>
+    <div class="step-head"><span class="step-num">5</span><h2>Branch-wise support</h2></div>
     <div class="prose">
       <p>When you pass <code>--species_tree</code>, <code>finalize</code> writes <code>final.support_b.txt</code>. Support for a branch is the fraction of eligible genes (those in which the branch survives separately) whose free trees recover it. In this table <code>n_fix_non_na</code> is the eligible count and <code>n_free_non_na</code> the recovered count, both on shared genes. Genes where the branch is <code>NA_struct</code> or <code>NA_fuse</code> enter neither count.</p>
     </div>
@@ -442,19 +394,19 @@ B3         terminal     5               4             4              100.0000000
 
 <section class="step" id="scale">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">8</span><h2>Scaling up</h2></div>
+    <div class="step-head"><span class="step-num">6</span><h2>Scaling up</h2></div>
     <div class="prose">
-      <p>The same two modes run at full scale. The bundled preprint example uses 2,275 free-topology and 2,275 fixed-topology gene trees across 302 mammals:</p>
+      <p>The same two modes run at full scale. The paper analyses 2,275 free-topology and 2,275 fixed-topology IQ-TREE gene trees across 302 mammals; the full inputs and every published result table are archived with the programs on <a href="https://doi.org/10.5281/zenodo.24856106" target="_blank" rel="noopener">Zenodo</a>.</p>
     </div>
-    <div class="code"><pre><span class="k">bash</span> examples/run.sh preprint</pre></div>
     <div class="prose">
       <p>On the shared concordance subproblem, SplitAligner&rsquo;s <code>Support(b)</code> closely matches <strong>PhyParts</strong> (Pearson r = 0.99997 across 299 internal branches; largest difference 1.30 percentage points). In the paper&rsquo;s single-run measurements on one MacBook Pro, the Perl workflow took about 127 s per 2,275-gene tree set and <a href="https://github.com/wujiaqi06/SplitAligner#splitalignerfast" target="_blank" rel="noopener">SplitAlignerFast</a> (a compiled C++ core computing the same split-based identities) about 9 s, output writing included; PhyParts in its quick concordance setting took 4,001 s. The programs write different outputs, so this is a calibration and runtime record, not a claim of functional equivalence.</p>
       <div class="next">
         <a href="SplitAligner_explainer.html"><div class="t">Animated explainer ↗</div><div class="d">The same idea, told visually — fusion, projection, and every state.</div></a>
         <a href="https://doi.org/10.64898/2026.02.24.707838" target="_blank" rel="noopener"><div class="t">SplitAligner preprint (bioRxiv) ↗</div><div class="d">The method and the 302-mammal analysis.</div></a>
-        <a href="https://github.com/wujiaqi06/SplitAligner" target="_blank" rel="noopener"><div class="t">SplitAligner on GitHub ↗</div><div class="d">Source, the toy and preprint examples, and the docs/ specification.</div></a>
+        <a href="https://github.com/wujiaqi06/SplitAligner" target="_blank" rel="noopener"><div class="t">SplitAligner on GitHub ↗</div><div class="d">Source, the bundled examples, and step-by-step install and run guides for all three programs.</div></a>
+        <a href="https://doi.org/10.5281/zenodo.24856106" target="_blank" rel="noopener"><div class="t">Software &amp; data archive (Zenodo) ↗</div><div class="d">The three programs, the example inputs and the full 302-mammal dataset, archived together (version 2026-12-05.1).</div></a>
         <a href="https://doi.org/10.64898/2026.07.22.740066" target="_blank" rel="noopener"><div class="t">Truth-table preprint (bioRxiv) ↗</div><div class="d">A unique graph-theoretic truth table for cross-gene branch identity — the theory behind SplitAligner.</div></a>
-        <a href="https://github.com/wujiaqi06/SplitAlignerR" target="_blank" rel="noopener"><div class="t">SplitAlignerR ↗</div><div class="d">The R interface: the split-based SplitAlignerFast C++ core by default, graph-based truth tables for rooted and unrooted trees, and an independent pure-R Catnip10 oracle (development version 0.1.0.9015).</div></a>
+        <a href="https://github.com/wujiaqi06/SplitAlignerR" target="_blank" rel="noopener"><div class="t">SplitAlignerR ↗</div><div class="d">The R interface: the split-based SplitAlignerFast C++ core by default, graph-based truth tables for rooted and unrooted trees, and an independent pure-R Catnip10 oracle (development version 0.1.0.9016).</div></a>
         <a href="../catnip10/index.html"><div class="t">Catnip10 ↗</div><div class="d">A controlled taxon-deletion benchmark: overview, the Graph-theoretic branch-identity algorithm, an interactive explorer, and a case study.</div></a>
       </div>
     </div>
@@ -463,7 +415,7 @@ B3         terminal     5               4             4              100.0000000
 
 <section class="step" id="catnip10">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">9</span><h2>Explore Catnip10</h2></div>
+    <div class="step-head"><span class="step-num">7</span><h2>Explore Catnip10</h2></div>
     <div class="prose">
       <p>Let taxon pruning act alone, with no gene-tree discordance. The full <code>B1–B17</code> axis stays frozen while each deletion updates the graph-determined ledger: <strong>observed</strong>, <strong>NA_fuse</strong>, or <strong>NA_struct</strong>. In this experiment <code>NA_topo</code> is always zero.</p>
     </div>

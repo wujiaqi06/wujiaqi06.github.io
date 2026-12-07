@@ -292,6 +292,7 @@
           <a href="https://doi.org/10.64898/2026.02.24.707838" target="_blank" rel="noopener">预印本（bioRxiv） ↗</a>
           <a href="https://github.com/wujiaqi06/SplitAligner" target="_blank" rel="noopener">SplitAligner 仓库 ↗</a>
           <a href="https://github.com/wujiaqi06/SplitAlignerR" target="_blank" rel="noopener">SplitAlignerR (R) ↗</a>
+          <a href="https://doi.org/10.5281/zenodo.24856106" target="_blank" rel="noopener">软件与数据归档（Zenodo） ↗</a>
         </div>
       </div>
       <div class="focus" style="margin-top:16px">
@@ -317,13 +318,14 @@
 
         <div class="sw">
           <h3>SplitAligner</h3>
-          <div class="meta"><span class="pill lang">Perl</span><span class="pill">系统发育基因组学</span><span class="pill">2026</span></div>
-          <p>一个分支身份坐标系统：在每个基因位点各自的类群覆盖范围内，把基因树映射到物种树的分裂上，并对每一类分支缺失（结构性缺失、融合、拓扑导致）逐一命名。内置确定性的 Catnip10 审计基准。</p>
+          <div class="meta"><span class="pill lang">Perl / C++</span><span class="pill">系统发育基因组学</span><span class="pill">2026</span></div>
+          <p>一个分支身份坐标系统：在每个基因位点各自的类群覆盖范围内，把基因树映射到物种树的分裂上，并对每一类分支缺失（结构性缺失、融合、拓扑导致）逐一命名。提供三种用法：SplitAlignerFast（C++ 命令行程序，0.2.0-rc.5）、用于成对基因树的 Perl 流程（2.0.0-rc.3），以及 SplitAlignerR。内置确定性的 Catnip10 审计基准。</p>
           <div class="links">
             <a href="splitaligner/SplitAligner_explainer_zh.html" target="_blank" rel="noopener">动画讲解 ↗</a>
           <a href="splitaligner/SplitAligner_tutorial_zh.html" target="_blank" rel="noopener">教程 ↗</a>
             <a href="https://github.com/wujiaqi06/SplitAligner" target="_blank" rel="noopener">GitHub ↗</a>
             <a href="https://doi.org/10.64898/2026.02.24.707838" target="_blank" rel="noopener">预印本 ↗</a>
+            <a href="https://doi.org/10.5281/zenodo.24856106" target="_blank" rel="noopener">归档（Zenodo） ↗</a>
           </div>
         </div>
 
@@ -339,8 +341,8 @@
 
         <div class="sw">
           <h3>SplitAlignerR</h3>
-          <div class="meta"><span class="pill lang">R / C++17</span><span class="pill">GPL-3</span><span class="pill">v0.1.0 · 通过 Pro RECERT 认证</span></div>
-          <p>SplitAligner 的 R 接口与独立基准分支。当前开发版（0.1.0.9015）默认使用基于划分的 SplitAlignerFast C++17 内核（<code>align_branches()</code>），free 与 fixed 基因树都走它。此外还提供有根与无根参考树的图论真值表、用于固定拓扑基因树的独立图论路径（<code>align_fixed_topology()</code>），以及一个纯 R 实现，可独立重算整个 Catnip10 基准（272 个格子、19 个融合事件）。不可变的 v0.1.0 版本已通过独立的 Pro RECERT 审核；开发版不在该认证范围内。</p>
+          <div class="meta"><span class="pill lang">R / C++17</span><span class="pill">GPL-3</span><span class="pill">v0.1.0.9016</span></div>
+          <p>SplitAligner 的 R 接口与独立基准分支。当前开发版（0.1.0.9016）默认使用基于划分的 SplitAlignerFast C++17 内核（<code>align_branches()</code>），free 与 fixed 基因树都走它。此外还提供有根与无根参考树的图论真值表、用于固定拓扑基因树的独立图论路径（<code>align_fixed_topology()</code>），以及一个纯 R 实现，可独立重算整个 Catnip10 基准（272 个格子、19 个融合事件）。</p>
           <div class="links">
             <a href="https://github.com/wujiaqi06/SplitAlignerR" target="_blank" rel="noopener">GitHub ↗</a>
             <a href="https://wujiaqi06.github.io/SplitAlignerR/" target="_blank" rel="noopener">文档 ↗</a>

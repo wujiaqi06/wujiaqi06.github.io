@@ -292,6 +292,7 @@
           <a href="https://doi.org/10.64898/2026.02.24.707838" target="_blank" rel="noopener">Preprint (bioRxiv) ↗</a>
           <a href="https://github.com/wujiaqi06/SplitAligner" target="_blank" rel="noopener">SplitAligner repo ↗</a>
           <a href="https://github.com/wujiaqi06/SplitAlignerR" target="_blank" rel="noopener">SplitAlignerR (R) ↗</a>
+          <a href="https://doi.org/10.5281/zenodo.24856106" target="_blank" rel="noopener">Software &amp; data archive (Zenodo) ↗</a>
         </div>
       </div>
       <div class="focus" style="margin-top:16px">
@@ -317,13 +318,14 @@
 
         <div class="sw">
           <h3>SplitAligner</h3>
-          <div class="meta"><span class="pill lang">Perl</span><span class="pill">phylogenomics</span><span class="pill">2026</span></div>
-          <p>A branch-identity coordinate system that maps each gene tree onto species-tree splits under a locus's own taxon coverage, and names every kind of branch absence (structural, fusion, topology-induced). Ships the deterministic Catnip10 audit benchmark.</p>
+          <div class="meta"><span class="pill lang">Perl / C++</span><span class="pill">phylogenomics</span><span class="pill">2026</span></div>
+          <p>A branch-identity coordinate system that maps each gene tree onto species-tree splits under a locus's own taxon coverage, and names every kind of branch absence (structural, fusion, topology-induced). Available as SplitAlignerFast (a C++ command-line program, 0.2.0-rc.5), a Perl workflow for paired trees (2.0.0-rc.3) and SplitAlignerR. Ships the deterministic Catnip10 audit benchmark.</p>
           <div class="links">
             <a href="splitaligner/SplitAligner_explainer.html" target="_blank" rel="noopener">Animated explainer ↗</a>
           <a href="splitaligner/SplitAligner_tutorial.html" target="_blank" rel="noopener">Tutorial ↗</a>
             <a href="https://github.com/wujiaqi06/SplitAligner" target="_blank" rel="noopener">GitHub ↗</a>
             <a href="https://doi.org/10.64898/2026.02.24.707838" target="_blank" rel="noopener">Preprint ↗</a>
+            <a href="https://doi.org/10.5281/zenodo.24856106" target="_blank" rel="noopener">Archive (Zenodo) ↗</a>
           </div>
         </div>
 
@@ -339,8 +341,8 @@
 
         <div class="sw">
           <h3>SplitAlignerR</h3>
-          <div class="meta"><span class="pill lang">R / C++17</span><span class="pill">GPL-3</span><span class="pill">v0.1.0 · Pro RECERT certified</span></div>
-          <p>The R interface and independent benchmark track for SplitAligner. The current development version (0.1.0.9015) uses the split-based SplitAlignerFast C++17 core by default (<code>align_branches()</code>), for both free and fixed gene trees. It also provides graph-based truth tables for rooted and unrooted reference trees, an independent graph path for fixed-topology gene trees (<code>align_fixed_topology()</code>), and a pure R implementation that independently recomputes the whole Catnip10 benchmark (272 cells, 19 fusion events). The immutable v0.1.0 release passed independent Pro RECERT; the development version is not covered by that certification.</p>
+          <div class="meta"><span class="pill lang">R / C++17</span><span class="pill">GPL-3</span><span class="pill">v0.1.0.9016</span></div>
+          <p>The R interface and independent benchmark track for SplitAligner. The current development version (0.1.0.9016) uses the split-based SplitAlignerFast C++17 core by default (<code>align_branches()</code>), for both free and fixed gene trees. It also provides graph-based truth tables for rooted and unrooted reference trees, an independent graph path for fixed-topology gene trees (<code>align_fixed_topology()</code>), and a pure R implementation that independently recomputes the whole Catnip10 benchmark (272 cells, 19 fusion events).</p>
           <div class="links">
             <a href="https://github.com/wujiaqi06/SplitAlignerR" target="_blank" rel="noopener">GitHub ↗</a>
             <a href="https://wujiaqi06.github.io/SplitAlignerR/" target="_blank" rel="noopener">Documentation ↗</a>

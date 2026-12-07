@@ -292,6 +292,7 @@
           <a href="https://doi.org/10.64898/2026.02.24.707838" target="_blank" rel="noopener">プレプリント（bioRxiv）↗</a>
           <a href="https://github.com/wujiaqi06/SplitAligner" target="_blank" rel="noopener">SplitAligner リポジトリ ↗</a>
           <a href="https://github.com/wujiaqi06/SplitAlignerR" target="_blank" rel="noopener">SplitAlignerR (R) ↗</a>
+          <a href="https://doi.org/10.5281/zenodo.24856106" target="_blank" rel="noopener">ソフトウェアとデータのアーカイブ（Zenodo）↗</a>
         </div>
       </div>
       <div class="focus" style="margin-top:16px">
@@ -317,13 +318,14 @@
 
         <div class="sw">
           <h3>SplitAligner</h3>
-          <div class="meta"><span class="pill lang">Perl</span><span class="pill">系統ゲノミクス</span><span class="pill">2026</span></div>
-          <p>各遺伝子系統樹を、その遺伝子座固有の分類群カバレッジのもとで種樹のスプリットへ写像し、枝の欠測をその種類（構造的欠測・融合・トポロジー由来）ごとに名付ける枝同一性座標系。決定論的な Catnip10 監査ベンチマークを同梱しています。</p>
+          <div class="meta"><span class="pill lang">Perl / C++</span><span class="pill">系統ゲノミクス</span><span class="pill">2026</span></div>
+          <p>各遺伝子系統樹を、その遺伝子座固有の分類群カバレッジのもとで種樹のスプリットへ写像し、枝の欠測をその種類（構造的欠測・融合・トポロジー由来）ごとに名付ける枝同一性座標系。SplitAlignerFast（C++ のコマンドラインプログラム、0.2.0-rc.5）、対になった系統樹のための Perl ワークフロー（2.0.0-rc.3）、SplitAlignerR の 3 通りで使えます。決定論的な Catnip10 監査ベンチマークを同梱しています。</p>
           <div class="links">
             <a href="splitaligner/SplitAligner_explainer_ja.html" target="_blank" rel="noopener">アニメーション解説 ↗</a>
           <a href="splitaligner/SplitAligner_tutorial_ja.html" target="_blank" rel="noopener">チュートリアル ↗</a>
             <a href="https://github.com/wujiaqi06/SplitAligner" target="_blank" rel="noopener">GitHub ↗</a>
             <a href="https://doi.org/10.64898/2026.02.24.707838" target="_blank" rel="noopener">プレプリント ↗</a>
+            <a href="https://doi.org/10.5281/zenodo.24856106" target="_blank" rel="noopener">アーカイブ（Zenodo）↗</a>
           </div>
         </div>
 
@@ -339,8 +341,8 @@
 
         <div class="sw">
           <h3>SplitAlignerR</h3>
-          <div class="meta"><span class="pill lang">R / C++17</span><span class="pill">GPL-3</span><span class="pill">v0.1.0 · Pro RECERT 認証済み</span></div>
-          <p>SplitAligner の R インターフェースおよび独立ベンチマーク・トラックです。現在の開発版（0.1.0.9015）は、スプリットに基づく SplitAlignerFast の C++17 コアを既定で使用し（<code>align_branches()</code>）、free と fixed の遺伝子系統樹のどちらにも対応します。さらに、有根・無根の参照樹に対するグラフ理論的な真理値表、固定トポロジーの遺伝子系統樹のための独立したグラフ経路（<code>align_fixed_topology()</code>）、そして Catnip10 ベンチマーク全体（272 セル、19 の融合イベント）を独立に再計算する純 R 実装を提供します。不変の v0.1.0 リリースは独立した Pro RECERT を通過済みですが、開発版はその認証の対象外です。</p>
+          <div class="meta"><span class="pill lang">R / C++17</span><span class="pill">GPL-3</span><span class="pill">v0.1.0.9016</span></div>
+          <p>SplitAligner の R インターフェースおよび独立ベンチマーク・トラックです。現在の開発版（0.1.0.9016）は、スプリットに基づく SplitAlignerFast の C++17 コアを既定で使用し（<code>align_branches()</code>）、free と fixed の遺伝子系統樹のどちらにも対応します。さらに、有根・無根の参照樹に対するグラフ理論的な真理値表、固定トポロジーの遺伝子系統樹のための独立したグラフ経路（<code>align_fixed_topology()</code>）、そして Catnip10 ベンチマーク全体（272 セル、19 の融合イベント）を独立に再計算する純 R 実装を提供します。</p>
           <div class="links">
             <a href="https://github.com/wujiaqi06/SplitAlignerR" target="_blank" rel="noopener">GitHub ↗</a>
             <a href="https://wujiaqi06.github.io/SplitAlignerR/" target="_blank" rel="noopener">ドキュメント ↗</a>

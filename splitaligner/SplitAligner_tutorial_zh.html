@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315736a'/%3E%3Cpath d='M5 16h6M11 9v14M11 9h8M11 23h8M19 6v6M19 6h6M19 12h6M19 20v6M19 20h6M19 26h6' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>SplitAligner — 教程</title>
-<meta name="description" content="SplitAligner 实操教程：安装、运行示例、生成枝坐标矩阵、读懂缺失状态与枝级 Support，并互动探索 Catnip10 benchmark。">
+<meta name="description" content="SplitAligner 方法讲解：投影划分的核心思想、matrix 与 finalize 两个模式、每种缺失状态、枝级 Support，以及可互动的 Catnip10 benchmark。">
 <link rel="stylesheet" href="catnip10_game.css">
 <script src="catnip10_game_data.js" defer></script>
 <script src="catnip10_game.js" defer></script>
@@ -171,20 +171,18 @@
   <div class="wrap">
     <div class="eyebrow">教程</div>
     <h1>SplitAligner：从头到尾走一遍</h1>
-    <p class="sub">把一棵物种树和一组基因树，变成一张<em>枝坐标矩阵</em>——每根枝要么携带数值，要么明确说出它为什么不能。本教程使用随附的示例，你可以在自己的机器上复现每一份输出。</p>
-    <div class="note">SplitAligner 是一个小巧、几乎无依赖的 <strong>Perl</strong> 程序。无需编译——克隆仓库、运行 <code>SplitAligner.pl</code> 即可。下面的命令对应 <code>examples/run.sh</code> 中的实际步骤。</div>
+    <p class="sub">把一棵物种树和一组基因树，变成一张<em>枝坐标矩阵</em>——每根枝要么携带数值，要么明确说出它为什么不能。页面上展示的每份输出都来自随附示例，照 GitHub 指南即可在自己的机器上复现。</p>
+    <div class="note">这一页讲方法：分枝身份如何定义、两个模式各算什么、结果怎么读。想安装运行程序（<strong>SplitAligner</strong> Perl 2.0.0-rc.3、<strong>SplitAlignerFast</strong> 0.2.0-rc.5、<strong>SplitAlignerR</strong> 0.1.0.9016），请照 <a href="https://github.com/wujiaqi06/SplitAligner" target="_blank" rel="noopener">GitHub README</a> 的分步指南操作。</div>
     <ul class="toc">
       <li><a href="#why">为什么重要</a></li>
       <li><a href="#idea">核心思想</a></li>
-      <li><a href="#install">1 · 安装</a></li>
-      <li><a href="#inputs">2 · 输入</a></li>
-      <li><a href="#quickstart">3 · 快速开始</a></li>
-      <li><a href="#matrix">4 · matrix 模式</a></li>
-      <li><a href="#finalize">5 · finalize 模式</a></li>
-      <li><a href="#states">6 · 读懂各状态</a></li>
-      <li><a href="#support">7 · 枝级 Support</a></li>
-      <li><a href="#scale">8 · 扩展到全量</a></li>
-      <li><a href="#catnip10">9 · 动手玩 Catnip10</a></li>
+      <li><a href="#inputs">1 · 输入</a></li>
+      <li><a href="#matrix">2 · matrix 模式</a></li>
+      <li><a href="#finalize">3 · finalize 模式</a></li>
+      <li><a href="#states">4 · 读懂各状态</a></li>
+      <li><a href="#support">5 · 枝级 Support</a></li>
+      <li><a href="#scale">6 · 扩展到全量</a></li>
+      <li><a href="#catnip10">7 · 动手玩 Catnip10</a></li>
     </ul>
   </div>
 </section>
@@ -239,27 +237,10 @@
   </div>
 </section>
 
-<section class="step" id="install">
-  <div class="wrap">
-    <div class="step-head"><span class="step-num">1</span><h2>安装</h2></div>
-    <div class="prose">
-      <p>你需要 <strong>Perl 5</strong>（macOS 和大多数 Linux 自带）。SplitAligner 只用核心模块——无需安装任何 CPAN 包。</p>
-    </div>
-    <div class="code"><pre><span class="c"># 克隆仓库</span>
-<span class="k">git clone</span> https://github.com/wujiaqi06/SplitAligner
-<span class="k">cd</span> SplitAligner
-
-<span class="c"># 确认可运行(会打印用法说明)</span>
-<span class="k">perl</span> SplitAligner.pl</pre></div>
-    <div class="prose">
-      <p>安装到此为止。主控脚本是 <code>SplitAligner.pl</code>；各步骤的辅助脚本在 <code>scripts/</code> 中，会被自动调用。</p>
-    </div>
-  </div>
-</section>
 
 <section class="step" id="inputs">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">2</span><h2>准备输入</h2></div>
+    <div class="step-head"><span class="step-num">1</span><h2>准备输入</h2></div>
     <div class="prose">
       <p><strong>物种树</strong> —— 一棵 Newick 树。允许带枝长和支持度，在基于划分的映射中会被直接忽略。</p>
     </div>
@@ -280,37 +261,13 @@ GeneB((A:0.2,C:0.1):0.1,(B:0.1,D:0.2):0.1):0.1;</pre></div>
   </div>
 </section>
 
-<section class="step" id="quickstart">
-  <div class="wrap">
-    <div class="step-head"><span class="step-num">3</span><h2>快速开始：示例数据</h2></div>
-    <div class="prose">
-      <p>仓库在 <code>examples/302mammal/</code> 下附带了一个小示例（free / fix 基因树的子集），用于快速的端到端冒烟测试。在仓库根目录下运行：</p>
-    </div>
-    <div class="code"><pre><span class="k">bash</span> examples/run.sh toy</pre></div>
-    <div class="prose">
-      <p>它会依次运行下面三次程序调用。教程余下部分逐一拆解每一步做了什么、产出什么。</p>
-    </div>
-  </div>
-</section>
 
 <section class="step" id="matrix">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">4</span><h2><span class="mono">matrix</span> 模式 —— 构建坐标系</h2></div>
+    <div class="step-head"><span class="step-num">2</span><h2><span class="mono">matrix</span> 模式 —— 构建坐标系</h2></div>
     <div class="prose">
       <p>每组基因树运行一次 <code>matrix</code>。它给物种树的枝打标签，把所有基因投影上去，写出一张基因 × 枝矩阵。</p>
     </div>
-    <div class="code"><pre><span class="c"># 从仓库根目录开始</span>
-<span class="k">cd</span> examples/302mammal
-
-<span class="k">perl</span> ../../SplitAligner.pl <span class="f">--mode</span> matrix \
-  <span class="f">--species</span> input/speciesTree302.nwk \
-  <span class="f">--gene</span> input/free_tree.examples.nwk \
-  <span class="f">--label</span> free
-
-<span class="k">perl</span> ../../SplitAligner.pl <span class="f">--mode</span> matrix \
-  <span class="f">--species</span> input/speciesTree302.nwk \
-  <span class="f">--gene</span> input/fix_tree.examples.nwk \
-  <span class="f">--label</span> fix</pre></div>
     <div class="prose">
       <p>主要输出（以 <code>--label</code> 为前缀）：</p>
       <ul>
@@ -362,15 +319,10 @@ A1CF   0.0376651404 0.0583312140 0.0032591533 ...</pre></div>
 
 <section class="step" id="finalize">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">5</span><h2><span class="mono">finalize</span> 模式 —— 区分缺失状态</h2></div>
+    <div class="step-head"><span class="step-num">3</span><h2><span class="mono">finalize</span> 模式 —— 区分缺失状态</h2></div>
     <div class="prose">
       <p>把两张矩阵都交给 <code>finalize</code>。投影后有一侧为空的枝记为 <code>NA_struct</code>；融合组的每个成员都记为 <code>NA_fuse</code>，无论该组是否被找回；单独保留、但其划分不在 free 树中的枝记为 <code>NA_topo</code>。融合组另有一张表，每个基因每组一行：找回并带枝长，或 <code>NA_fuse_topo</code>。传入 <code>--species_tree</code> 时，还会计算枝级支持度。</p>
     </div>
-    <div class="code"><pre><span class="k">perl</span> ../../SplitAligner.pl <span class="f">--mode</span> finalize \
-  <span class="f">--free</span> free.matrix_with_fuse.txt \
-  <span class="f">--fix</span>  fix.matrix_with_fuse.txt \
-  <span class="f">--final_label</span> final \
-  <span class="f">--species_tree</span> species_tree.forSplit.nwk</pre></div>
     <div class="prose">
       <p>输出：</p>
       <ul>
@@ -389,7 +341,7 @@ A1BG   0.1809315089 NA_struct  0.0047384154 ...</pre></div>
 
 <section class="step" id="states">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">6</span><h2>读懂各状态</h2></div>
+    <div class="step-head"><span class="step-num">4</span><h2>读懂各状态</h2></div>
     <div class="prose">
       <p>每个基因 × 原始枝单元格恰好取下面四种状态之一。融合组另行记录，每组一次。</p>
     </div>
@@ -417,7 +369,7 @@ A1BG   0.1809315089 NA_struct  0.0047384154 ...</pre></div>
 
 <section class="step" id="support">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">7</span><h2>枝级 Support</h2></div>
+    <div class="step-head"><span class="step-num">5</span><h2>枝级 Support</h2></div>
     <div class="prose">
       <p>当你传入 <code>--species_tree</code>，<code>finalize</code> 会写出 <code>final.support_b.txt</code>。一根枝的 Support，是 eligible 基因（该枝单独保留的基因）中，free 树找回它的比例。表中 <code>n_fix_non_na</code> 是 eligible 基因数，<code>n_free_non_na</code> 是找回的基因数，都只在共享基因上统计。该枝为 <code>NA_struct</code> 或 <code>NA_fuse</code> 的基因，两个数都不计入。</p>
     </div>
@@ -434,19 +386,19 @@ B3         terminal     5               4             4              100.0000000
 
 <section class="step" id="scale">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">8</span><h2>扩展到全量</h2></div>
+    <div class="step-head"><span class="step-num">6</span><h2>扩展到全量</h2></div>
     <div class="prose">
-      <p>同样这两个模式，在全量规模上照样运行。随附的 preprint 示例使用了 302 种哺乳类、2,275 棵 free 拓扑与 2,275 棵 fix 拓扑基因树：</p>
+      <p>同样这两个模式，在全量规模上照样运行。论文分析了 302 种哺乳类、2,275 棵 free 拓扑与 2,275 棵 fix 拓扑的 IQ-TREE 基因树；完整输入与论文发表的全部结果表，连同程序一起归档在 <a href="https://doi.org/10.5281/zenodo.24856106" target="_blank" rel="noopener">Zenodo</a>。</p>
     </div>
-    <div class="code"><pre><span class="k">bash</span> examples/run.sh preprint</pre></div>
     <div class="prose">
       <p>在共享的一致性子问题上，SplitAligner 的 <code>Support(b)</code> 与 <strong>PhyParts</strong> 高度一致（299 根内部枝上 Pearson r = 0.99997，最大相差 1.30 个百分点）。论文在同一台 MacBook Pro 上的单次测量中，Perl 流程处理一套 2,275 个基因的树约 127 秒，<a href="https://github.com/wujiaqi06/SplitAligner#splitalignerfast" target="_blank" rel="noopener">SplitAlignerFast</a>（编译的 C++ 内核，计算同样的基于划分的枝身份）约 9 秒，均含写出结果；PhyParts 的快速一致性设置用时 4,001 秒。各程序的输出并不相同，所以这是校准与运行时间记录，并不表示功能等价。</p>
       <div class="next">
         <a href="SplitAligner_explainer_zh.html"><div class="t">动画讲解 ↗</div><div class="d">同一个思想的可视化——融合、投影，以及每一种状态。</div></a>
         <a href="https://doi.org/10.64898/2026.02.24.707838" target="_blank" rel="noopener"><div class="t">SplitAligner 预印本（bioRxiv） ↗</div><div class="d">方法以及 302 种哺乳类的分析。</div></a>
-        <a href="https://github.com/wujiaqi06/SplitAligner" target="_blank" rel="noopener"><div class="t">SplitAligner(GitHub) ↗</div><div class="d">源码、示例与 preprint 数据，以及 docs/ 规范。</div></a>
+        <a href="https://github.com/wujiaqi06/SplitAligner" target="_blank" rel="noopener"><div class="t">SplitAligner(GitHub) ↗</div><div class="d">源码、随附示例，以及三个程序的分步安装与运行指南。</div></a>
+        <a href="https://doi.org/10.5281/zenodo.24856106" target="_blank" rel="noopener"><div class="t">软件与数据归档（Zenodo）↗</div><div class="d">三个程序、示例输入与完整 302 哺乳类数据集，一并归档（版本 2026-12-05.1）。</div></a>
         <a href="https://doi.org/10.64898/2026.07.22.740066" target="_blank" rel="noopener"><div class="t">真值表预印本（bioRxiv） ↗</div><div class="d">跨基因枝身份的唯一图论真值表——SplitAligner 背后的理论。</div></a>
-        <a href="https://github.com/wujiaqi06/SplitAlignerR" target="_blank" rel="noopener"><div class="t">SplitAlignerR ↗</div><div class="d">R 接口：默认使用基于划分的 SplitAlignerFast C++ 内核，另有有根与无根树的图论真值表，以及独立的纯 R Catnip10 oracle（开发版 0.1.0.9015）。</div></a>
+        <a href="https://github.com/wujiaqi06/SplitAlignerR" target="_blank" rel="noopener"><div class="t">SplitAlignerR ↗</div><div class="d">R 接口：默认使用基于划分的 SplitAlignerFast C++ 内核，另有有根与无根树的图论真值表，以及独立的纯 R Catnip10 oracle（开发版 0.1.0.9016）。</div></a>
         <a href="../catnip10/index_zh.html"><div class="t">Catnip10 ↗</div><div class="d">受控类群删除基准：概览、Graph-theoretic branch-identity algorithm、交互式探索与案例研究。</div></a>
       </div>
     </div>
@@ -455,7 +407,7 @@ B3         terminal     5               4             4              100.0000000
 
 <section class="step" id="catnip10">
   <div class="wrap">
-    <div class="step-head"><span class="step-num">9</span><h2>动手玩 Catnip10</h2></div>
+    <div class="step-head"><span class="step-num">7</span><h2>动手玩 Catnip10</h2></div>
     <div class="prose">
       <p>这里只让类群缺失发生，不引入基因树不一致。完整的 <code>B1–B17</code> 坐标轴始终冻结；每次删除后，由图决定的台账会更新为 <strong>observed</strong>、<strong>NA_fuse</strong> 或 <strong>NA_struct</strong>。在这个实验里，<code>NA_topo</code> 始终为零。</p>
     </div>
