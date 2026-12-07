@@ -37,6 +37,9 @@
   .lang-switch a{color:var(--faint); padding:3px 7px; border-radius:6px; text-decoration:none}
   .lang-switch a:hover{color:var(--accent)}
   .lang-switch a.cur{color:var(--accent); background:var(--ink2); font-weight:700}
+  .home-link{position:absolute; top:22px; left:26px; z-index:40; font-family:var(--mono); font-size:12.5px;
+    color:var(--faint); text-decoration:none; padding:3px 9px; border-radius:6px; white-space:nowrap}
+  .home-link:hover{color:var(--accent); background:var(--ink2)}
 
   .stage{position:relative; flex:1; overflow:hidden}
   .scene{position:absolute; inset:0; display:grid; place-items:center;
@@ -237,6 +240,8 @@
     <span class="logo">Split<b>Aligner</b></span>
     <span class="tag">枝の同一性を定める座標系</span>
   </div>
+
+  <a class="home-link" href="../index_ja.html" aria-label="Home">← 呉佳齊 · ホーム</a>
 
   <div class="lang-switch" aria-label="Language / 言語 / 语言"><a href="SplitAligner_explainer.html">EN</a><a href="SplitAligner_explainer_ja.html" class="cur">日本語</a><a href="SplitAligner_explainer_zh.html">中文</a></div>
 
